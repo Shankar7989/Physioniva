@@ -50,6 +50,10 @@ uploading it to Google Play:
   external CDNs.
 - Configure a release signing key in Android Studio and keep the key and its
   passwords private. Do not commit them to this repository.
+- A private upload keystore named `android/physioniva-upload.jks` has been
+  generated locally. Its passwords are stored in the ignored
+  `android/local.properties` file. Back up the keystore and passwords outside
+  the repository, because losing them may block future Play Store updates.
 - Create and test a signed Android App Bundle (`.aab`) in Play Console's
   internal testing track before requesting production access.
 
