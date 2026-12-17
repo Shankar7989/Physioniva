@@ -1,6 +1,8 @@
 # Physioniva Play Store listing draft
 
-These are draft assets and copy based on the current prototype. Do not submit
+These are draft assets and copy based on the current prototype. The branded icon
+includes the Physioniva name; the Play Store listing title should use the same
+spelling. Do not submit
 them until the app has been tested from a signed Android App Bundle and its
 privacy, health-data, and Play Console declarations are accurate.
 

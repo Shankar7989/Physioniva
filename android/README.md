@@ -28,7 +28,8 @@ uploading it to Google Play:
   that it is the one you want to publish under.
 - Check the current Play target API requirement. The project currently targets
   API 35.
-- Review the draft launcher icon in `store-assets/physioniva-icon-512.png`.
+- Review the branded draft launcher/store icon in
+  `store-assets/physioniva-icon-512.png`.
   Draft listing copy and phone-sized preview screenshots are in
   `store-assets/`; capture final screenshots from the tested Android build
   before uploading.
