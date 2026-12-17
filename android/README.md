@@ -3,6 +3,9 @@
 This Android Studio project wraps the PhysioNiva HTML app in a WebView. The
 page is bundled in `app/src/main/assets/index.html`; app records are stored in
 that app installation's WebView storage and do not sync to other phones.
+Physio sign-in uses Firebase Phone Authentication. The uploaded
+`app/google-services.json` configures the Android app for the `physioniva`
+Firebase project.
 
 Open the `android` folder in Android Studio, let Gradle sync, then run the
 `app` configuration on a device or emulator. Camera access is requested only
@@ -26,6 +29,13 @@ uploading it to Google Play:
 
 - Confirm the permanent package ID, `com.shankar7989.physioniva`, and verify
   that it is the one you want to publish under.
+- Register the upload and Play App Signing SHA-1/SHA-256 certificates in
+  Firebase Project settings → Your apps → Android app. Phone Authentication
+  will not work reliably in production until Firebase and Play integrity can
+  verify the signed app.
+- Enable the Phone sign-in provider in Firebase Authentication and configure
+  Firebase/Google Cloud billing only if your SMS usage exceeds the provider's
+  free testing allocation.
 - Check the current Play target API requirement. The project currently targets
   API 35.
 - Review the branded draft launcher/store icon in

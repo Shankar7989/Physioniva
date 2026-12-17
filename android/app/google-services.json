@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "811836737270",
+    "project_id": "physioniva",
+    "storage_bucket": "physioniva.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:811836737270:android:99c23368e4a64009930ed7",
+        "android_client_info": {
+          "package_name": "com.shankar7989.physioniva"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIGUKEFjlKCvkB_jEhGtmy0gOlvmnk1J0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

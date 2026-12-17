@@ -584,11 +584,14 @@
     <div id="ptab-account" hidden>
      <div id="signin-box" class="card login">
       <h2 style="font-size:24px">Sign in</h2>
-      <p class="sub" style="margin:6px 0 20px">Use the email, mobile number and password you registered with.</p>
+       <p class="sub" style="margin:6px 0 20px">Verify the mobile number registered with your Physioniva profile.</p>
       <form id="signin-form" novalidate>
-       <label>Email <input id="s-email" type="email"></label> <label>Mobile number <input id="s-mobile" type="tel" inputmode="numeric" maxlength="10"></label> <label>Password <input id="s-pin" type="password" maxlength="6" inputmode="numeric"></label>
+        <label>Mobile number <input id="s-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></label>
+        <div id="otp-step" hidden>
+         <label>Verification code <input id="s-otp" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"></label>
+        </div>
        <p class="err" id="signin-err"></p>
-       <button class="btn navy block" type="submit">Sign in</button>
+        <button class="btn navy block" type="submit" id="signin-submit">Send verification code</button>
       </form>
      </div>
      <div id="account-box" hidden></div>
@@ -1083,7 +1086,7 @@
     $('#ptab-account').hidden = t.dataset.ptab !== 'account';
   });
 
-  digitsOnly($('#r-mobile')); digitsOnly($('#r-contact')); digitsOnly($('#s-mobile')); digitsOnly($('#r-pin'), 6); digitsOnly($('#s-pin'), 6);
+  digitsOnly($('#r-mobile')); digitsOnly($('#r-contact')); digitsOnly($('#s-mobile')); digitsOnly($('#r-pin'), 6); digitsOnly($('#s-otp'), 6);
   digitsOnly($('#h-mobile'));
   $('#r-description').addEventListener('input', e => $('#r-desc-count').textContent = `${e.target.value.length} / 600`);
 
@@ -1181,19 +1184,61 @@
 
   // ---------- physio: sign in ----------
   let signedId = null;
+  let phoneOtpPending = false;
+  let phoneOtpMobile = '';
+
+  window.onPhysionivaFirebaseAuth = (payload) => {
+    const err = $('#signin-err');
+    if (!payload) return;
+    if (payload.event === 'codeSent') {
+      phoneOtpPending = true;
+      $('#otp-step').hidden = false;
+      $('#signin-submit').textContent = 'Verify and sign in';
+      err.textContent = '';
+      toast('A 6-digit verification code was sent by SMS.');
+      $('#s-otp').focus();
+      return;
+    }
+    if (payload.event === 'error') {
+      err.textContent = payload.message || 'Phone verification failed.';
+      return;
+    }
+    if (payload.event === 'verified') {
+      const p = physios().find(x => str(x.mobile) === phoneOtpMobile);
+      if (!p) {
+        err.textContent = 'This mobile number is not registered as a physio.';
+        return;
+      }
+      signedId = p.physio_id;
+      err.textContent = '';
+      phoneOtpPending = false;
+      phoneOtpMobile = '';
+      $('#s-mobile').value = '';
+      $('#s-otp').value = '';
+      $('#otp-step').hidden = true;
+      $('#signin-submit').textContent = 'Send verification code';
+      renderAccount();
+    }
+  };
+
   $('#signin-form').onsubmit = async (e) => {
     e.preventDefault();
-    const email = $('#s-email').value.trim().toLowerCase();
     const mobile = $('#s-mobile').value.trim();
-    const pin = $('#s-pin').value.trim();
     const err = $('#signin-err');
-    const fingerprint = await sha256('physio:' + pin);
-    const p = physios().find(x => str(x.email).toLowerCase() === email && str(x.mobile) === mobile && str(x.pin) === fingerprint);
-    if (!p) return err.textContent = 'These details do not match a registered physio.';
-    signedId = p.physio_id;
-    err.textContent = '';
-    $('#s-pin').value = '';
-    renderAccount();
+    if (!MOBILE_RE.test(mobile)) return err.textContent = 'Enter a valid 10-digit mobile number.';
+    if (!window.PhysionivaFirebase) {
+      return err.textContent = 'Firebase phone sign-in is available only in the Android app.';
+    }
+    if (!phoneOtpPending) {
+      phoneOtpMobile = mobile;
+      err.textContent = 'Sending verification code...';
+      window.PhysionivaFirebase.startVerification(mobile);
+      return;
+    }
+    const code = $('#s-otp').value.trim();
+    if (!/^\d{6}$/.test(code)) return err.textContent = 'Enter the 6-digit verification code.';
+    err.textContent = 'Verifying...';
+    window.PhysionivaFirebase.verifyCode(code);
   };
 
   // ---------- exercises ----------
@@ -1627,7 +1672,16 @@
       <div class="section-title"><h2>Booking messages</h2><span class="sub">Sent each time someone pays and books you</span></div>
       <div class="list">${msgs.length ? msgs.map(m => `<div class="msg"><div class="to">New booking</div><p>${esc(m.message)}</p><div class="when">${esc(when(m.created_at))}</div></div>`).join('') : '<div class="empty">You\u2019ll get a message here each time someone pays and books you.</div>'}</div>`;
 
-    $('#signout-physio').onclick = () => { signedId = null; pSel = null; renderAccount(); };
+    $('#signout-physio').onclick = () => {
+      signedId = null;
+      pSel = null;
+      phoneOtpPending = false;
+      phoneOtpMobile = '';
+      $('#otp-step').hidden = true;
+      $('#signin-submit').textContent = 'Send verification code';
+      if (window.PhysionivaFirebase) window.PhysionivaFirebase.signOut();
+      renderAccount();
+    };
     $$('[data-open]').forEach(b => b.onclick = () => { pSel = b.dataset.open; pTab = 'exercises'; mvResult = null; renderAccount(); });
     if (pSel) bindPatientPanel(p, pm.get(pSel));
   }

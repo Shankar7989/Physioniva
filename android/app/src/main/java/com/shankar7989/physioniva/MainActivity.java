@@ -14,8 +14,22 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.webkit.WebViewAssetLoader;
+
+import com.google.firebase.FirebaseException;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.PhoneAuthCredential;
+import com.google.firebase.auth.PhoneAuthOptions;
+import com.google.firebase.auth.PhoneAuthProvider;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.concurrent.TimeUnit;
 
 public final class MainActivity extends Activity {
     private static final int CAMERA_PERMISSION_REQUEST = 10;
@@ -25,6 +39,9 @@ public final class MainActivity extends Activity {
     private WebView webView;
     private PermissionRequest pendingCameraRequest;
     private ValueCallback<Uri[]> pendingFileChooser;
+    private String verificationId;
+    private PhoneAuthProvider.ForceResendingToken resendToken;
+    private final FirebaseAuth firebaseAuth = FirebaseAuth.getInstance();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -109,8 +126,97 @@ public final class MainActivity extends Activity {
             }
         });
 
+        webView.addJavascriptInterface(new FirebasePhoneAuthBridge(), "PhysionivaFirebase");
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         webView.loadUrl("https://" + APP_ASSET_HOST + "/assets/index.html");
+    }
+
+    public final class FirebasePhoneAuthBridge {
+        @JavascriptInterface
+        public void startVerification(String mobile) {
+            runOnUiThread(() -> {
+                if (mobile == null || !mobile.matches("[6-9]\\d{9}")) {
+                    sendAuthResult("error", "Enter a valid 10-digit Indian mobile number.", null);
+                    return;
+                }
+                String phoneNumber = "+91" + mobile;
+                PhoneAuthOptions.Builder builder = PhoneAuthOptions.newBuilder(firebaseAuth)
+                        .setPhoneNumber(phoneNumber)
+                        .setTimeout(60L, TimeUnit.SECONDS)
+                        .setActivity(MainActivity.this)
+                        .setCallbacks(new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+                            @Override
+                            public void onCodeSent(String id, PhoneAuthProvider.ForceResendingToken token) {
+                                verificationId = id;
+                                resendToken = token;
+                                sendAuthResult("codeSent", null, null);
+                            }
+
+                            @Override
+                            public void onVerificationCompleted(PhoneAuthCredential credential) {
+                                signInWithCredential(credential);
+                            }
+
+                            @Override
+                            public void onVerificationFailed(FirebaseException exception) {
+                                sendAuthResult("error", exception.getLocalizedMessage(), null);
+                            }
+                        });
+                if (resendToken != null) {
+                    builder.setForceResendingToken(resendToken);
+                }
+                PhoneAuthProvider.verifyPhoneNumber(builder.build());
+            });
+        }
+
+        @JavascriptInterface
+        public void verifyCode(String code) {
+            runOnUiThread(() -> {
+                if (verificationId == null || code == null || !code.matches("\\d{6}")) {
+                    sendAuthResult("error", "Enter the 6-digit verification code.", null);
+                    return;
+                }
+                PhoneAuthCredential credential =
+                        PhoneAuthProvider.getCredential(verificationId, code);
+                signInWithCredential(credential);
+            });
+        }
+
+        @JavascriptInterface
+        public void signOut() {
+            firebaseAuth.signOut();
+        }
+    }
+
+    private void signInWithCredential(PhoneAuthCredential credential) {
+        firebaseAuth.signInWithCredential(credential)
+                .addOnSuccessListener(result -> {
+                    String uid = result.getUser() == null ? null : result.getUser().getUid();
+                    sendAuthResult("verified", null, uid);
+                })
+                .addOnFailureListener(error ->
+                        sendAuthResult("error", error.getLocalizedMessage(), null));
+    }
+
+    private void sendAuthResult(String event, String message, String uid) {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            try {
+                JSONObject payload = new JSONObject();
+                payload.put("event", event);
+                payload.put("message", message == null ? JSONObject.NULL : message);
+                payload.put("uid", uid == null ? JSONObject.NULL : uid);
+                String json = payload.toString();
+                webView.evaluateJavascript(
+                        "window.onPhysionivaFirebaseAuth(" + json + ");",
+                        null
+                );
+            } catch (JSONException exception) {
+                webView.evaluateJavascript(
+                        "window.onPhysionivaFirebaseAuth({event:'error',message:'Authentication failed.'});",
+                        null
+                );
+            }
+        });
     }
 
     @Override
