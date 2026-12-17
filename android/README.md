@@ -1,4 +1,4 @@
-# PhysioNiva Android app
+# Physioniva Android app
 
 This Android Studio project wraps the PhysioNiva HTML app in a WebView. The
 page is bundled in `app/src/main/assets/index.html`; app records are stored in
@@ -18,3 +18,28 @@ Do not use this standalone prototype to store sensitive patient data.
 The local storage implementation is covered by `node --test tests/*.test.mjs`
 from this folder. This environment has no Android SDK or Gradle installation,
 so an APK build must be completed in Android Studio.
+
+## Google Play release preparation
+
+This project is not ready to publish as a production healthcare app. Before
+uploading it to Google Play:
+
+- Confirm the permanent package ID, `com.shankar7989.physioniva`, and verify
+  that it is the one you want to publish under.
+- Check the current Play target API requirement. The project currently targets
+  API 35.
+- Add a real launcher icon and prepare the Play listing assets, screenshots,
+  description, support contact, and a public privacy-policy URL.
+- Review the Health apps declaration and complete the Data safety form based
+  on the app's actual behavior. The app stores patient records locally,
+  requests camera access for movement checks, and loads some features from
+  external CDNs.
+- Configure a release signing key in Android Studio and keep the key and its
+  passwords private. Do not commit them to this repository.
+- Create and test a signed Android App Bundle (`.aab`) in Play Console's
+  internal testing track before requesting production access.
+
+The current app is a local-storage prototype: records do not sync between
+devices, payment is simulated, and it must not be used for real patient data.
+It does not provide production authentication or the cloud backend needed for
+large-scale concurrent usage.

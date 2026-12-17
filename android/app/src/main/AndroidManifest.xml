@@ -8,7 +8,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="PhysioNiva"
+        android:label="Physioniva"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
         <activity
