@@ -37,7 +37,7 @@
   .top-in{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:14px}
   .brand-chip{background:#fff;border-radius:14px;padding:6px 12px;display:flex;align-items:center;height:56px;box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
-  .brand-chip img{height:44px;width:auto;display:block}
+  .brand-chip span{font-size:19px;color:var(--navy);font-weight:800;letter-spacing:-.03em}
   .brand small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#a9c3e6;margin-top:2px;font-weight:600}
   .nav{display:flex;gap:4px;background:rgba(255,255,255,.1);padding:4px;border-radius:999px}
   .nav button{border:0;background:none;color:#d4e2f5;padding:9px 18px;border-radius:999px;font-weight:600;font-size:14.5px;white-space:nowrap}
@@ -242,7 +242,7 @@
    <div class="top-in">
     <div class="brand">
      <div class="brand-chip">
-      <img src="_assets/MAHeAzxH6pg/1" alt="PhysioNiva logo">
+      <span>Physioniva</span>
      </div>
     </div>
     <nav class="nav" role="tablist" aria-label="Choose an app">
