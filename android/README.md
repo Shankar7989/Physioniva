@@ -28,8 +28,11 @@ uploading it to Google Play:
   that it is the one you want to publish under.
 - Check the current Play target API requirement. The project currently targets
   API 35.
-- Add a real launcher icon and prepare the Play listing assets, screenshots,
-  description, support contact, and a public privacy-policy URL.
+- Review the draft launcher icon in `store-assets/physioniva-icon-512.png`.
+  Draft listing copy and phone-sized preview screenshots are in
+  `store-assets/`; capture final screenshots from the tested Android build
+  before uploading.
+- Add the support contact and a public privacy-policy URL to the Play listing.
 - Review the Health apps declaration and complete the Data safety form based
   on the app's actual behavior. The app stores patient records locally,
   requests camera access for movement checks, and loads some features from

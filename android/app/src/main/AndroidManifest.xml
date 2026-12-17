@@ -8,7 +8,9 @@
 
     <application
         android:allowBackup="false"
+        android:icon="@drawable/ic_physioniva"
         android:label="Physioniva"
+        android:roundIcon="@drawable/ic_physioniva"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
         <activity
