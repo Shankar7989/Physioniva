@@ -1,0 +1,65 @@
+name: Build Android App Bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure release signing
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          KEYSTORE_KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$UPLOAD_KEYSTORE_BASE64" || { echo "Missing Actions secret: UPLOAD_KEYSTORE_BASE64"; exit 1; }
+          test -n "$KEYSTORE_STORE_PASSWORD" || { echo "Missing Actions secret: KEYSTORE_STORE_PASSWORD"; exit 1; }
+          test -n "$KEYSTORE_KEY_ALIAS" || { echo "Missing Actions secret: KEYSTORE_KEY_ALIAS"; exit 1; }
+          test -n "$KEYSTORE_KEY_PASSWORD" || { echo "Missing Actions secret: KEYSTORE_KEY_PASSWORD"; exit 1; }
+
+          keystore_path="$RUNNER_TEMP/physioniva-upload.jks"
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          chmod 600 "$keystore_path"
+          {
+            printf 'sdk.dir=%s\n' "$ANDROID_HOME"
+            printf 'keystore.path=%s\n' "$keystore_path"
+            printf 'keystore.storePassword=%s\n' "$KEYSTORE_STORE_PASSWORD"
+            printf 'keystore.keyAlias=%s\n' "$KEYSTORE_KEY_ALIAS"
+            printf 'keystore.keyPassword=%s\n' "$KEYSTORE_KEY_PASSWORD"
+          } > local.properties
+          chmod 600 local.properties
+
+      - name: Build signed app bundle
+        run: ./gradlew --no-daemon bundleRelease
+
+      - name: Upload app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: physioniva-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14

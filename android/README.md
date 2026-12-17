@@ -19,8 +19,20 @@ a prototype flow: the page does not verify or transfer real money.
 Do not use this standalone prototype to store sensitive patient data.
 
 The local storage implementation is covered by `node --test tests/*.test.mjs`
-from this folder. This environment has no Android SDK or Gradle installation,
-so an APK build must be completed in Android Studio.
+from this folder.
+
+## Build a signed app bundle on GitHub
+
+The `.github/workflows/android-release.yml` workflow builds the signed Android
+App Bundle on GitHub, so Android Studio is not needed on a phone. In the
+repository, open **Settings → Secrets and variables → Actions** and create
+these repository secrets: `UPLOAD_KEYSTORE_BASE64` (the base64-encoded upload
+keystore), `KEYSTORE_STORE_PASSWORD`, `KEYSTORE_KEY_ALIAS`, and
+`KEYSTORE_KEY_PASSWORD`. Keep the keystore and passwords private; do not put
+them in the repository. Then open **Actions**, choose **Build Android App
+Bundle**, select **Run workflow**, and wait for the run to finish. Download
+the `physioniva-release-aab` artifact from that run. It contains
+`app-release.aab`.
 
 ## Google Play release preparation
 
