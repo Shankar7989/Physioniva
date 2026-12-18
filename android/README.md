@@ -3,19 +3,16 @@
 This Android Studio project wraps the PhysioNiva HTML app in a WebView. The
 page is bundled in `app/src/main/assets/index.html`; app records are stored in
 that app installation's WebView storage and do not sync to other phones.
-Physio sign-in uses Firebase Phone Authentication. The uploaded
-`app/google-services.json` configures the Android app for the `physioniva`
-Firebase project.
+Physiotherapists can register profiles for patients to discover and book.
 
 Open the `android` folder in Android Studio, let Gradle sync, then run the
-`app` configuration on a device or emulator. Camera access is requested only
-when a physio starts a movement check. Photo selection is supported by the
-profile form. The owner sign-in is initialized on first use and is only a
-local convenience; it is not a security boundary.
+`app` configuration on a device or emulator. Photo selection is supported by
+the physiotherapist profile form. The owner sign-in is initialized on first
+use and is only a local convenience; it is not a security boundary.
 
-The app still loads fonts, charts, QR generation, and movement tracking from
-external CDNs, so those features need an internet connection. Payments remain
-a prototype flow: the page does not verify or transfer real money.
+The app still loads fonts, charts, and QR generation from external CDNs, so
+those features need an internet connection. Payments remain a prototype flow:
+the page does not verify or transfer real money.
 Do not use this standalone prototype to store sensitive patient data.
 
 The local storage implementation is covered by `node --test tests/*.test.mjs`
@@ -41,13 +38,6 @@ uploading it to Google Play:
 
 - Confirm the permanent package ID, `com.shankar7989.physioniva`, and verify
   that it is the one you want to publish under.
-- Register the upload and Play App Signing SHA-1/SHA-256 certificates in
-  Firebase Project settings → Your apps → Android app. Phone Authentication
-  will not work reliably in production until Firebase and Play integrity can
-  verify the signed app.
-- Enable the Phone sign-in provider in Firebase Authentication and configure
-  Firebase/Google Cloud billing only if your SMS usage exceeds the provider's
-  free testing allocation.
 - Check the current Play target API requirement. The project currently targets
   API 35.
 - Review the branded draft launcher/store icon in
@@ -57,9 +47,8 @@ uploading it to Google Play:
   before uploading.
 - Add the support contact and a public privacy-policy URL to the Play listing.
 - Review the Health apps declaration and complete the Data safety form based
-  on the app's actual behavior. The app stores patient records locally,
-  requests camera access for movement checks, and loads some features from
-  external CDNs.
+  on the app's actual behavior. The app stores patient records locally and
+  loads some features from external CDNs.
 - Configure a release signing key in Android Studio and keep the key and its
   passwords private. Do not commit them to this repository.
 - A private upload keystore named `android/physioniva-upload.jks` has been
