@@ -1637,7 +1637,8 @@
     const pm = patientsOf(p.physio_id);
     if (pSel && !pm.has(pSel)) pSel = null;
     const r = ratingOf(p.physio_id);
-    const mine = paidBookings().filter(b => b.physio_id === p.physio_id);
+    const mine = paidBookings().filter(b => b.physio_id === p.physio_id).sort(byNewest);
+    const completed = mine.filter(b => b.session_completed === true).length;
     const revs = reviews().filter(x => x.physio_id === p.physio_id && Number(x.rating) > 0).sort(byNewest);
     const msgs = messages().filter(m => m.physio_id === p.physio_id).sort(byNewest);
 
@@ -1647,11 +1648,33 @@
         <button class="btn ghost sm" id="signout-physio">Sign out</button>
       </div>
       <div class="stats">
-        <div class="stat"><b>${mine.length}</b><span>Paid bookings</span></div>
+        <div class="stat"><b>${completed}</b><span>Sessions completed</span></div>
         <div class="stat"><b>${rupee(mine.reduce((a, b) => a + (Number(b.fee) || 0), 0))}</b><span>Fees earned</span></div>
         <div class="stat"><b>${r.count ? r.avg.toFixed(1) : 'New'}</b><span>${r.count ? `Rating from ${r.count} ${r.count === 1 ? 'review' : 'reviews'}` : 'Rating, once patients review'}</span></div>
         <div class="stat"><b>${pm.size}</b><span>Patients</span></div>
       </div>
+
+      <div class="card" style="margin-top:18px;box-shadow:none">
+        <h2 style="font-size:20px;margin-bottom:12px">Registered details</h2>
+        <div class="row2">
+          <div><span class="sub">Email</span><div>${esc(p.email)}</div></div>
+          <div><span class="sub">Mobile</span><div>${esc(p.mobile)}</div></div>
+          <div><span class="sub">Clinic contact</span><div>${esc(p.contact_mobile)}</div></div>
+          <div><span class="sub">Session fee</span><div>${rupee(p.fee)}</div></div>
+        </div>
+        ${str(p.description).trim() ? `<p class="meta" style="margin-top:12px">${esc(p.description)}</p>` : ''}
+      </div>
+
+      <div class="section-title"><h2>Your sessions</h2><span class="sub">Mark a paid booking complete after the session takes place</span></div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Patient</th><th>Time</th><th>Booking ID</th><th>Status</th><th></th></tr></thead>
+        <tbody>${mine.length ? mine.map(b => `
+          <tr>
+            <td><b>${esc(b.patient_name)}</b></td><td>${esc(b.slot)}</td><td>${esc(b.booking_id)}</td>
+            <td>${b.session_completed === true ? 'Completed' : 'Paid'}</td>
+            <td>${b.session_completed === true ? '' : `<button class="btn sm" type="button" data-complete-session="${esc(b.booking_id)}">Mark complete</button>`}</td>
+          </tr>`).join('') : '<tr><td colspan="5" class="sub" style="padding:24px;text-align:center">No paid sessions yet.</td></tr>'}
+        </tbody></table></div>
 
       <div class="section-title" style="margin-top:6px"><h2>Your patients</h2><span class="sub">Open a patient to set exercises, see their daily reports or run a movement check</span></div>
       <div class="tbl-wrap"><table class="tbl">
@@ -1683,6 +1706,21 @@
       renderAccount();
     };
     $$('[data-open]').forEach(b => b.onclick = () => { pSel = b.dataset.open; pTab = 'exercises'; mvResult = null; renderAccount(); });
+    $$('[data-complete-session]').forEach(b => b.onclick = async () => {
+      const booking = mine.find(x => x.booking_id === b.dataset.completeSession);
+      if (!booking || booking.session_completed === true) return;
+      b.disabled = true;
+      const result = await window.dataSdk.update({
+        ...booking,
+        session_completed: true,
+        completed_at: nowIso()
+      });
+      if (!result.isOk) {
+        b.disabled = false;
+        return toast('Could not update this session. Please try again.', true);
+      }
+      toast('Session marked complete.');
+    });
     if (pSel) bindPatientPanel(p, pm.get(pSel));
   }
 

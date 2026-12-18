@@ -3,7 +3,9 @@
 This Android Studio project wraps the PhysioNiva HTML app in a WebView. The
 page is bundled in `app/src/main/assets/index.html`; app records are stored in
 that app installation's WebView storage and do not sync to other phones.
-Physio sign-in uses Firebase Phone Authentication. The uploaded
+Physio sign-in uses Firebase Phone Authentication. After sign-in, the account
+shows the registered contact details and paid bookings; physios can mark
+sessions complete to update their completed-session count. The uploaded
 `app/google-services.json` configures the Android app for the `physioniva`
 Firebase project.
 

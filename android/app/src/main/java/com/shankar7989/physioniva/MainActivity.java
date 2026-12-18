@@ -165,7 +165,15 @@ public final class MainActivity extends Activity {
                 if (resendToken != null) {
                     builder.setForceResendingToken(resendToken);
                 }
-                PhoneAuthProvider.verifyPhoneNumber(builder.build());
+                try {
+                    PhoneAuthProvider.verifyPhoneNumber(builder.build());
+                } catch (IllegalArgumentException | IllegalStateException exception) {
+                    sendAuthResult(
+                            "error",
+                            "Could not start phone verification. Check your connection and try again.",
+                            null
+                    );
+                }
             });
         }
 
@@ -176,9 +184,13 @@ public final class MainActivity extends Activity {
                     sendAuthResult("error", "Enter the 6-digit verification code.", null);
                     return;
                 }
-                PhoneAuthCredential credential =
-                        PhoneAuthProvider.getCredential(verificationId, code);
-                signInWithCredential(credential);
+                try {
+                    PhoneAuthCredential credential =
+                            PhoneAuthProvider.getCredential(verificationId, code);
+                    signInWithCredential(credential);
+                } catch (IllegalArgumentException | IllegalStateException exception) {
+                    sendAuthResult("error", "Could not verify the code. Please try again.", null);
+                }
             });
         }
 
