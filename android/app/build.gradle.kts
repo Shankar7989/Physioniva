@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("com.google.gms.google-services")
 }
 
 import java.util.Properties
@@ -56,6 +55,4 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.13.0")
-    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
-    implementation("com.google.firebase:firebase-auth")
 }

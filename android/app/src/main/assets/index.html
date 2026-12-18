@@ -542,9 +542,6 @@
      <h1 style="margin-top:10px;font-size:40px">Join PhysioNiva and see patients from home.</h1>
      <p class="lede">Create your profile once. Patients see it straight away, and every paid booking lands in your inbox.</p>
     </div>
-    <div class="tabs" role="tablist">
-     <button role="tab" aria-selected="true" data-ptab="register">Register</button> <button role="tab" aria-selected="false" data-ptab="account">My account</button>
-    </div>
     <div id="ptab-register">
      <div class="split">
       <div class="card">
@@ -561,16 +558,14 @@
          <label>Full name <input id="r-name" placeholder="e.g. Dr. Asha Rao"></label> <label>Specialty <input id="r-specialty" placeholder="e.g. Sports physiotherapy"></label>
         </div>
         <label>About you <textarea id="r-description" maxlength="600" placeholder="Your experience, what you treat, and how you work with patients."></textarea> <span class="hint" id="r-desc-count">0 / 600</span> </label>
-        <div class="row2">
-         <label>Email <input id="r-email" type="email"></label> <label>Your mobile number <input id="r-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"><span class="hint">Patients don't see this number.</span></label>
-        </div>
+        <label>Email <input id="r-email" type="email"></label>
         <div class="row2">
          <label>Clinic contact number <input id="r-contact" type="tel" inputmode="numeric" maxlength="10" value="7989691596"><span class="hint">Pre-filled. Change it if you need to.</span></label> <label>City <input id="r-city"></label>
         </div>
         <div class="row2">
          <label>Fee per session (₹) <input id="r-fee" type="number" min="1" step="1"></label> <label>UPI ID for payments <input id="r-upi" placeholder="name@bank"><span class="hint">Patients pay this ID by scanning your code.</span></label>
         </div>
-        <label>Available times <input id="r-slots" placeholder="Mon 10:00, Mon 11:30, Wed 17:00"><span class="hint">Separate each time with a comma.</span></label> <label>Password for your account <input id="r-pin" type="password" maxlength="6" inputmode="numeric" placeholder="4 to 6 digits"><span class="hint">Used with your email and mobile to sign in.</span></label>
+        <label>Available times <input id="r-slots" placeholder="Mon 10:00, Mon 11:30, Wed 17:00"><span class="hint">Separate each time with a comma.</span></label>
         <p class="err" id="reg-err"></p>
         <button class="btn" type="submit" id="reg-submit">Register and go live</button>
        </form>
@@ -580,21 +575,6 @@
        <div id="reg-list" style="margin-top:12px"></div>
       </aside>
      </div>
-    </div>
-    <div id="ptab-account" hidden>
-     <div id="signin-box" class="card login">
-      <h2 style="font-size:24px">Sign in</h2>
-       <p class="sub" style="margin:6px 0 20px">Verify the mobile number registered with your Physioniva profile.</p>
-      <form id="signin-form" novalidate>
-        <label>Mobile number <input id="s-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></label>
-        <div id="otp-step" hidden>
-         <label>Verification code <input id="s-otp" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"></label>
-        </div>
-       <p class="err" id="signin-err"></p>
-        <button class="btn navy block" type="submit" id="signin-submit">Send verification code</button>
-      </form>
-     </div>
-     <div id="account-box" hidden></div>
     </div>
    </section>
    <!-- ============ OWNER APP ============ -->
@@ -809,7 +789,6 @@
     renderHero();
     renderPatientList();
     renderRegistered();
-    renderAccount();
     renderPatientHealth();
     renderExercisePlan();
     if (!$('#view-owner').hidden && ownerIn) renderOwner();
@@ -1080,13 +1059,7 @@
   };
 
   // ---------- physio: register ----------
-  $$('[data-ptab]').forEach(t => t.onclick = () => {
-    $$('[data-ptab]').forEach(x => x.setAttribute('aria-selected', x === t));
-    $('#ptab-register').hidden = t.dataset.ptab !== 'register';
-    $('#ptab-account').hidden = t.dataset.ptab !== 'account';
-  });
-
-  digitsOnly($('#r-mobile')); digitsOnly($('#r-contact')); digitsOnly($('#s-mobile')); digitsOnly($('#r-pin'), 6); digitsOnly($('#s-otp'), 6);
+  digitsOnly($('#r-contact'));
   digitsOnly($('#h-mobile'));
   $('#r-description').addEventListener('input', e => $('#r-desc-count').textContent = `${e.target.value.length} / 600`);
 
@@ -1131,31 +1104,27 @@
     const v = {
       name: $('#r-name').value.trim(), specialty: $('#r-specialty').value.trim(),
       description: $('#r-description').value.trim(),
-      email: $('#r-email').value.trim(), mobile: $('#r-mobile').value.trim(),
+      email: $('#r-email').value.trim(),
       contact_mobile: $('#r-contact').value.trim(),
       city: $('#r-city').value.trim(), fee: Number($('#r-fee').value),
       upi_id: $('#r-upi').value.trim(),
       slots: $('#r-slots').value.split(',').map(s => s.trim()).filter(Boolean).join(', ')
     };
-    const pin = $('#r-pin').value.trim();
     const err = $('#reg-err');
     if (!v.name || !v.specialty || !v.city) return err.textContent = 'Please fill in your name, specialty and city.';
     if (!v.description) return err.textContent = 'Please add a short description about yourself.';
     if (!EMAIL_RE.test(v.email)) return err.textContent = 'Please enter a valid email address.';
-    if (!MOBILE_RE.test(v.mobile)) return err.textContent = 'Please enter your 10-digit mobile number.';
     if (!MOBILE_RE.test(v.contact_mobile)) return err.textContent = 'Please enter a valid clinic contact number.';
     if (!(v.fee > 0)) return err.textContent = 'Please enter a session fee.';
     if (!UPI_RE.test(v.upi_id)) return err.textContent = 'Please enter a UPI ID, such as name@bank.';
     if (!v.slots) return err.textContent = 'Please add at least one available time.';
-    if (!/^\d{4,6}$/.test(pin)) return err.textContent = 'Please choose a 4 to 6 digit password.';
-
     const btn = $('#reg-submit');
     btn.disabled = true;
     const r = await save({
       record_type: 'physio', physio_id: 'PH-' + rand(6), physio_name: v.name,
       photo: pendingPhoto, description: v.description, name: v.name, specialty: v.specialty,
-      email: v.email, mobile: v.mobile, contact_mobile: v.contact_mobile, city: v.city,
-      fee: v.fee, upi_id: v.upi_id, slots: v.slots, pin: await sha256('physio:' + pin)
+      email: v.email, contact_mobile: v.contact_mobile, city: v.city,
+      fee: v.fee, upi_id: v.upi_id, slots: v.slots
     });
     btn.disabled = false;
     if (!r.isOk) return err.textContent = err.textContent || 'We could not save your details. Please try again.';
@@ -1181,65 +1150,6 @@
       </div>`;
     }).join('') : '<p class="sub">No physios yet. Your profile will appear here.</p>';
   }
-
-  // ---------- physio: sign in ----------
-  let signedId = null;
-  let phoneOtpPending = false;
-  let phoneOtpMobile = '';
-
-  window.onPhysionivaFirebaseAuth = (payload) => {
-    const err = $('#signin-err');
-    if (!payload) return;
-    if (payload.event === 'codeSent') {
-      phoneOtpPending = true;
-      $('#otp-step').hidden = false;
-      $('#signin-submit').textContent = 'Verify and sign in';
-      err.textContent = '';
-      toast('A 6-digit verification code was sent by SMS.');
-      $('#s-otp').focus();
-      return;
-    }
-    if (payload.event === 'error') {
-      err.textContent = payload.message || 'Phone verification failed.';
-      return;
-    }
-    if (payload.event === 'verified') {
-      const p = physios().find(x => str(x.mobile) === phoneOtpMobile);
-      if (!p) {
-        err.textContent = 'This mobile number is not registered as a physio.';
-        return;
-      }
-      signedId = p.physio_id;
-      err.textContent = '';
-      phoneOtpPending = false;
-      phoneOtpMobile = '';
-      $('#s-mobile').value = '';
-      $('#s-otp').value = '';
-      $('#otp-step').hidden = true;
-      $('#signin-submit').textContent = 'Send verification code';
-      renderAccount();
-    }
-  };
-
-  $('#signin-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const mobile = $('#s-mobile').value.trim();
-    const err = $('#signin-err');
-    if (!MOBILE_RE.test(mobile)) return err.textContent = 'Enter a valid 10-digit mobile number.';
-    if (!window.PhysionivaFirebase) {
-      return err.textContent = 'Firebase phone sign-in is available only in the Android app.';
-    }
-    if (!phoneOtpPending) {
-      phoneOtpMobile = mobile;
-      err.textContent = 'Sending verification code...';
-      window.PhysionivaFirebase.startVerification(mobile);
-      return;
-    }
-    const code = $('#s-otp').value.trim();
-    if (!/^\d{6}$/.test(code)) return err.textContent = 'Enter the 6-digit verification code.';
-    err.textContent = 'Verifying...';
-    window.PhysionivaFirebase.verifyCode(code);
-  };
 
   // ---------- exercises ----------
   const CATS = {
@@ -1702,7 +1612,6 @@
       phoneOtpMobile = '';
       $('#otp-step').hidden = true;
       $('#signin-submit').textContent = 'Send verification code';
-      if (window.PhysionivaFirebase) window.PhysionivaFirebase.signOut();
       renderAccount();
     };
     $$('[data-open]').forEach(b => b.onclick = () => { pSel = b.dataset.open; pTab = 'exercises'; mvResult = null; renderAccount(); });
